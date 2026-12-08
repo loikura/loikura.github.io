@@ -82,7 +82,7 @@ function atlas(name, chunk = 0) {
   if (!record) {
     const sprite = new Image();
     record = { image: null, loaded: null };
-    sprite.src = '/media/companion-hd/' + key + '.webp';
+    sprite.src = '/media/companion-web/' + key + '.webp';
     record.loaded = sprite.decode().then(() => (record.image = sprite)).catch(() => {
       if (atlases.get(key) === record) atlases.delete(key);
       return null;
@@ -105,8 +105,10 @@ function paint() {
   const { image } = atlas(clip, chunk);
   if (!image) return;
   ctx.clearRect(0, 0, width, height);
-  ctx.drawImage(image, (tile % columns) * width, Math.floor(tile / columns) * height,
-    width, height, 0, 0, width, height);
+  const tileWidth = image.naturalWidth / columns;
+  const tileHeight = tileWidth * height / width;
+  ctx.drawImage(image, (tile % columns) * tileWidth, Math.floor(tile / columns) * tileHeight,
+    tileWidth, tileHeight, 0, 0, width, height);
   const active = clips[clip];
   const next = chunk + 1;
   if (tile >= chunkFrames - 27 && next * chunkFrames < active.count) atlas(clip, next);
@@ -175,10 +177,13 @@ function tick(now) {
   raf = requestAnimationFrame(tick);
 }
 
-function updateMotion(first = false) {
-  const paused = heroMotion ? heroMotion.getAttribute('aria-pressed') === 'true' :
+function prefersStillPet() {
+  return heroMotion ? heroMotion.getAttribute('aria-pressed') === 'true' :
     storage.read('yorunote-motion-v3') ?? preferredMotion.matches;
-  moving = !pet.hidden && !paused && !document.documentElement.dataset.routeCut;
+}
+
+function updateMotion(first = false) {
+  moving = !pet.hidden && !prefersStillPet() && !document.documentElement.dataset.routeCut;
   cancelAnimationFrame(raf);
   clearTimeout(microTimer);
   previous = 0;
@@ -283,10 +288,9 @@ hit.addEventListener('click', event => {
 
 let initialized = false;
 function initializePet() {
-  if (initialized || pet.hidden || document.documentElement.dataset.routeCut) return;
+  if (initialized || pet.hidden || prefersStillPet() || document.documentElement.dataset.routeCut) return;
   initialized = true;
   play('idle').then(() => updateMotion(true));
-  atlas('idle_stretch');
 }
 
 function syncMotion() {

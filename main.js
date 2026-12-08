@@ -119,7 +119,7 @@ function render() {
   cards.replaceChildren(...items.slice(first, first + pageSize).map(item => {
     const card = cardTemplate.content.cloneNode(true);
     const img = card.querySelector('img');
-    img.src = item.image;
+    img.src = item.thumbnail || item.image;
     img.alt = item.title;
     card.querySelector('.card-category').textContent = item.category;
     card.querySelector('.card-work').textContent = item.work;

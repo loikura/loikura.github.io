@@ -125,7 +125,7 @@
 
   function playMarionette(done, fallback) {
     let stopAnimation;
-    const timer = setTimeout(skip, 420);
+    const timer = setTimeout(skip, 2200);
     function stop() {
       clearTimeout(timer);
       stopAnimation?.();
@@ -340,19 +340,6 @@
     }
     document.addEventListener('DOMContentLoaded', openArrival, { once: true });
   }
-  function preloadTransitions() {
-    if (root.dataset.routeCut || useStillTransition()) return;
-    loadSword();
-    preloadMarionette();
-  }
-
-  function schedulePreload() {
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(preloadTransitions);
-    else setTimeout(preloadTransitions, 0);
-  }
-
-  document.addEventListener('DOMContentLoaded', schedulePreload, { once: true });
-  document.addEventListener('yorunote:route', schedulePreload);
   addEventListener('pageshow', event => {
     if (event.persisted) clear();
   });
