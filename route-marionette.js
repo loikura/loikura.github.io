@@ -48,9 +48,9 @@ function sample(frames, time) {
   return frames.at(-1)[1];
 }
 
-function makeMesh() {
-  const columns = 160;
-  const rows = 90;
+function makeMesh(compact) {
+  const columns = compact ? 80 : 160;
+  const rows = compact ? 45 : 90;
   const rest = new Float32Array((columns + 1) * (rows + 1) * 2);
   const indices = new Uint16Array(columns * rows * 6);
   let face = 0;
@@ -123,7 +123,7 @@ function compile(gl, type, source) {
   return shader;
 }
 
-function makeRenderer(art) {
+function makeRenderer(art, compact) {
   const canvas = document.createElement('canvas');
   const options = { alpha: false, antialias: false, depth: false };
   const webgl2 = canvas.getContext('webgl2', options);
@@ -162,7 +162,7 @@ function makeRenderer(art) {
   gl.useProgram(program);
   for (const shader of shaders) gl.deleteShader(shader);
 
-  const mesh = makeMesh();
+  const mesh = makeMesh(compact);
   const { rest, indices } = mesh;
   const pose = new Float32Array(rest);
   function attribute(name, usage) {
@@ -186,7 +186,7 @@ function makeRenderer(art) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   let texture = art;
   const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-  if (limit < artWidth) {
+  if (limit < art.naturalWidth) {
     texture = document.createElement('canvas');
     texture.width = limit;
     texture.height = Math.round(limit * artHeight / artWidth);
@@ -204,7 +204,7 @@ function makeRenderer(art) {
     canvas,
     contextLost: () => gl.isContextLost(),
     resize(stage, frame) {
-      const pixelRatio = Math.min(devicePixelRatio, maxWidth / stage.width, maxHeight / stage.height);
+      const pixelRatio = Math.min(compact ? 1.5 : Infinity, devicePixelRatio, maxWidth / stage.width, maxHeight / stage.height);
       canvas.width = Math.max(1, Math.round(stage.width * pixelRatio));
       canvas.height = Math.max(1, Math.round(stage.height * pixelRatio));
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
@@ -240,23 +240,30 @@ function makeCordExtension() {
   return extension;
 }
 
-export function prepare(art) {
-  const renderer = makeRenderer(art);
-  if (!renderer) return null;
-  const { canvas } = renderer;
+export function prepare(art, compact) {
+  let renderer;
+  try {
+    renderer = makeRenderer(art, compact);
+  } catch {
+    // The illustrated rig can still swing and lift without an available GPU.
+  }
   return {
     play(stage, finish) {
-      if (renderer.contextLost()) {
-        finish();
-        return () => {};
-      }
+      const gpu = renderer && !renderer.contextLost() ? renderer : null;
       const frame = document.createElement('div');
       frame.className = 'route-marionette-frame';
       const rig = document.createElement('div');
       rig.className = 'route-marionette-rig';
       rig.append(makeCordExtension());
       frame.append(rig);
-      stage.replaceChildren(canvas, frame);
+      if (gpu) stage.replaceChildren(gpu.canvas, frame);
+      else {
+        const picture = art.cloneNode();
+        picture.alt = '';
+        picture.style.cssText = 'display:block;width:100%;height:100%';
+        rig.append(picture);
+        stage.replaceChildren(frame);
+      }
 
       let stageHeight;
       let frameWidth;
@@ -268,7 +275,7 @@ export function prepare(art) {
         const artBounds = frame.getBoundingClientRect();
         stageHeight = bounds.height;
         frameWidth = artBounds.width;
-        renderer.resize(bounds, artBounds);
+        gpu?.resize(bounds, artBounds);
       }
       function paint(now) {
         start ??= now;
@@ -278,7 +285,7 @@ export function prepare(art) {
         const dx = sample(drift, time) * frameWidth / 100;
         const dy = -height * stageHeight / 100;
         const angle = sample(sway, time);
-        renderer.draw(time, dx, dy, angle);
+        gpu?.draw(time, dx, dy, angle);
         rig.style.transform = `translate(${dx}px, ${dy}px) rotate(${angle}deg)`;
         if (time < duration) request = requestAnimationFrame(paint);
         else complete();
@@ -288,7 +295,7 @@ export function prepare(art) {
         active = false;
         cancelAnimationFrame(request);
         removeEventListener('resize', measure);
-        canvas.removeEventListener('webglcontextlost', complete);
+        gpu?.canvas.removeEventListener('webglcontextlost', complete);
       }
       function complete() {
         stop();
@@ -296,7 +303,7 @@ export function prepare(art) {
       }
       measure();
       addEventListener('resize', measure);
-      canvas.addEventListener('webglcontextlost', complete, { once: true });
+      gpu?.canvas.addEventListener('webglcontextlost', complete, { once: true });
       request = requestAnimationFrame(paint);
       return stop;
     },

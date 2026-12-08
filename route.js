@@ -4,7 +4,7 @@
   const key = 'yorunote-route';
   const marionettePink = '#ff93a0';
   const effects = ['sword', 'marionette', 'rooftop'];
-  let sword;
+  const compact = matchMedia("(max-width: 800px), (pointer: coarse) and (max-width: 1400px)");
   let marionette;
   let marionettePlayer;
   let veil;
@@ -70,26 +70,29 @@
     return video;
   }
 
-  function loadSword() {
-    return sword ??= createFilm('/media/section-draw.mp4?v=zenitsu-closeup-2160', 'sword');
-  }
-
   function playFilm(effect, done) {
-    const video = effect === 'sword' ? loadSword() : createFilm('/media/route-rooftop.mp4?v=direct5', effect);
-    video.classList.remove('route-film-playing');
+    const file = effect === 'sword' ? 'section-draw' : 'route-rooftop';
+    const video = createFilm('/media/' + file + (compact.matches ? '-mobile' : '') + '.mp4', effect);
     document.body.append(video);
     veil = video;
-    video.currentTime = 0;
-    let timer = setTimeout(finish, video.readyState >= 3 ? 500 : 2200);
+    let timer = setTimeout(finish, 6500);
+    const deadline = setTimeout(finish, 15000);
 
     function start() {
       video.classList.add('route-film-playing');
       clearTimeout(timer);
-      timer = setTimeout(finish, (video.duration || 1) * 1000 + 240);
+      const remaining = Number.isFinite(video.duration) ? video.duration - video.currentTime : 5;
+      timer = setTimeout(finish, Math.max(remaining, 0) * 1000 + 1500);
+    }
+    function waitForData() {
+      clearTimeout(timer);
+      timer = setTimeout(finish, 6500);
     }
     function stop() {
       clearTimeout(timer);
+      clearTimeout(deadline);
       video.removeEventListener('playing', start);
+      video.removeEventListener('waiting', waitForData);
       video.removeEventListener('ended', finish);
       video.removeEventListener('error', finish);
       video.pause();
@@ -108,7 +111,8 @@
       done();
     }
     cancelDraw = stop;
-    video.addEventListener('playing', start, { once: true });
+    video.addEventListener('playing', start);
+    video.addEventListener('waiting', waitForData);
     video.addEventListener('ended', finish, { once: true });
     video.addEventListener('error', finish, { once: true });
     video.play().catch(finish);
@@ -117,15 +121,15 @@
   function preloadMarionette() {
     if (!marionette) {
       const art = new Image();
-      art.src = '/media/route-marionette.webp?v=lossless-3840';
-      marionette = art.decode().then(() => art).catch(() => null);
+      art.src = compact.matches ? '/media/route-marionette-mobile.webp' : '/media/route-marionette.webp?v=lossless-3840';
+      marionette = art.decode().then(() => art).catch(() => { marionette = null; return null; });
     }
     return marionette;
   }
 
   function playMarionette(done, fallback) {
     let stopAnimation;
-    const timer = setTimeout(skip, 2200);
+    let timer = setTimeout(skip, 5500);
     function stop() {
       clearTimeout(timer);
       stopAnimation?.();
@@ -143,9 +147,9 @@
       done();
     }
     cancelDraw = stop;
-    Promise.all([preloadMarionette(), import('/route-marionette.js?v=lazy-rig')]).then(([art, module]) => {
+    Promise.all([preloadMarionette(), import('/route-marionette.js?v=mobile2')]).then(([art, module]) => {
       if (cancelDraw !== stop) return;
-      const player = marionettePlayer ??= art && module.prepare(art);
+      const player = marionettePlayer ??= art && module.prepare(art, compact.matches);
       if (!player) {
         skip();
         return;
@@ -155,6 +159,7 @@
       veil.className = 'route-veil route-veil-marionette-cover';
       veil.setAttribute('aria-hidden', 'true');
       document.body.append(veil);
+      timer = setTimeout(finish, 3400);
       stopAnimation = player.play(veil, finish);
     }).catch(skip);
   }
@@ -311,6 +316,7 @@
 
   function reveal(effect) {
     setStage('revealing');
+    fallbackTimer = setTimeout(clear, 1000);
     if (effect === 'sword' && animateOverlay('route-veil-flash', flashDuration, drawFlash, clear)) return;
     const layer = document.createElement('div');
     layer.className = effect === 'marionette'
