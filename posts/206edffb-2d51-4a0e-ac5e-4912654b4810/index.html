@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <style>html{background:#0b101d;color-scheme:dark}html[data-route-cut="loading"]::before{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;background:#030305}</style>
+  <script src="/theme.js?v=day1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b101d">
+  <title>动漫碎碎念 · オタクのひみつきち</title>
+  <link rel="stylesheet" href="/style.css?v=post-cover2">
+  <link rel="stylesheet" href="/site-dock.css">
+  <script type="module" src="/site-dock.js"></script>
+  <script type="module" src="/post.js"></script>
+  <script type="module" src="/pet-widget.js"></script>
+</head>
+<body class="post-document">
+<div class="site-header-reveal">
+  <button class="site-header-edge" type="button" aria-label="显示顶部工具栏" aria-controls="site-toolbar" aria-expanded="false"></button>
+<header class="site-header" id="site-toolbar" inert>
+  <div class="shell header-inner">
+    <a class="brand" href="/#top" aria-label="オタクのひみつきち首页"><img class="brand-avatar" src="/media/site-avatar.webp" alt="" width="32" height="32"><span lang="ja">オタクのひみつきち</span></a>
+    <div class="header-actions">
+      <div class="theme-picker">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path class="theme-sun" d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/><circle class="theme-sun" cx="12" cy="12" r="4"/>
+          <path class="theme-moon" d="M21 13.4A9 9 0 0 1 10.6 3 9 9 0 1 0 21 13.4Z"/>
+          <path class="theme-dusk" d="M3 16h18M6 20h12M8 15a4 4 0 0 1 8 0M12 3v3M5 8l2 2m12-2-2 2"/>
+        </svg>
+        <select class="theme-toggle" id="theme-toggle" aria-label="页面主题">
+          <option value="day">白天</option>
+          <option value="dusk">黄昏</option>
+          <option value="night">夜晚</option>
+        </select>
+      </div>
+      <button class="manage-button" id="manage" hidden inert style="display:none" type="button"><span id="manage-label">站长入口</span></button>
+    </div>
+  </div>
+</header>
+</div>
+<div class="site-dock">
+  <div class="site-dock-paper">
+    <button class="site-dock-tab" type="button" aria-controls="site-dock-links" aria-expanded="false">导航</button>
+    <nav class="site-dock-links" id="site-dock-links" aria-label="主导航" inert>
+      <a href="/#top">首页</a>
+      <a href="/collection/" aria-current="location">动漫碎碎念</a>
+      <a href="/screening/">放映室</a>
+      <a href="/studio/">制作站</a>
+      <a href="/ratings/">番剧评分</a>
+      <a href="/timeline/">时间线</a>
+      <a href="/about/">关于小站</a>
+      <button class="site-dock-tools" type="button" id="site-dock-tools" aria-controls="site-toolbar">站点工具</button>
+    </nav>
+  </div>
+</div>
+<main class="shell post-page">
+  <a class="post-back" id="post-back" href="/collection/"><span aria-hidden="true">←</span> 返回动漫碎碎念</a>
+  <p id="post-status" class="post-status collection-status" role="status">正在读取碎碎念…</p>
+  <article id="post-body" class="post-body" aria-labelledby="post-title" hidden>
+    <header class="post-intro">
+      <div class="post-heading">
+        <div class="card-meta post-meta">
+          <a id="post-category" class="card-category"></a>
+          <time id="post-date"></time>
+        </div>
+        <h1 id="post-title"></h1>
+        <p id="post-work" class="post-work" hidden></p>
+      </div>
+      <figure class="post-figure" id="post-cover">
+        <button type="button" class="post-image-zoom" id="post-cover-zoom" aria-label="放大文章主图" title="双击放大主图">
+          <img id="post-image" alt="" decoding="async">
+        </button>
+      </figure>
+    </header>
+    <section id="layout-toolbar" class="layout-toolbar" aria-label="文章图片排版" hidden>
+      <button id="edit-layout" class="outline" type="button">调整图片排版</button>
+      <div id="layout-actions" class="layout-actions" hidden>
+        <p>按住图片拖到新位置，拉边角改大小。左右拖动可对齐。</p>
+        <div class="layout-buttons">
+          <button id="cancel-layout" class="outline" type="button">取消</button>
+          <button id="save-layout" class="primary" type="button" disabled>保存排版</button>
+        </div>
+        <p id="layout-drop" role="status"></p>
+        <p id="layout-error" class="form-error" role="alert"></p>
+      </div>
+    </section>
+    <section class="post-audio" id="post-audio" aria-labelledby="post-audio-name" hidden>
+      <h2 id="post-audio-name"></h2>
+      <audio controls preload="metadata" aria-labelledby="post-audio-name"></audio>
+    </section>
+    <div id="post-note" class="post-note"></div>
+    <p class="form-error" id="post-error" role="alert"></p>
+    <div class="post-actions" id="post-actions" hidden>
+      <button type="button" class="outline" id="edit-entry">编辑文章</button>
+      <button type="button" class="outline danger" id="delete-entry">删除文章</button>
+    </div>
+  </article>
+</main>
+<footer><div class="shell footer-inner">
+  <a class="brand" href="/#top"><img class="brand-avatar" src="/media/site-avatar.webp" alt="" width="32" height="32"><span lang="ja">オタクのひみつきち</span></a>
+  <details class="source-disclosure"><summary>版权与素材来源</summary><ul class="site-source-links" aria-label="素材来源"></ul></details>
+</div></footer>
+
+  <dialog id="image-viewer" class="image-viewer" aria-label="查看文章图片">
+    <button type="button" class="image-viewer-close" data-close aria-label="关闭图片" autofocus>×</button>
+    <img id="viewer-image" alt="">
+  </dialog>
+
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <form id="login-form">
+      <div class="dialog-heading"><h2 id="login-title">站长入口</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div>
+      <label>后台访问密钥<input id="key" type="password" required maxlength="256" autocomplete="current-password"></label>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <div class="dialog-actions"><button class="primary" type="submit">进入后台</button></div>
+    </form>
+  </dialog>
+
+
+  <dialog id="site-settings" aria-labelledby="site-settings-title">
+    <form id="site-form">
+      <div class="dialog-heading"><h2 id="site-settings-title">编辑小站</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div>
+      <label>侧栏简介<input name="tagline" maxlength="140"></label>
+      <label>关于小站<textarea name="about" rows="5" maxlength="3600"></textarea></label>
+      <label>站长介绍<input name="owner" maxlength="140"></label>
+      <label>兴趣和爱好<textarea name="interests" rows="3" maxlength="900"></textarea></label>
+      <label>联系和相关链接<textarea name="contact" rows="3" maxlength="500" spellcheck="false"></textarea></label>
+      <label>侧栏图片<input name="banner" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <img class="site-banner-preview" id="site-banner-preview" src="/media/neon.webp" alt="侧栏图片预览">
+      <label class="settings-check"><input name="resetBanner" type="checkbox">恢复默认图片</label>
+      <p class="form-error" id="site-error" role="alert"></p>
+      <div class="dialog-actions"><button class="outline" data-close type="button">取消</button><button class="primary" type="submit">保存小站资料</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
